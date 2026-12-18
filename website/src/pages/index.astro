@@ -1,10 +1,9 @@
 ---
-import { Font } from "astro:assets";
-
 import Table from "../components/Table.astro";
 
-import "../styles/global.css";
+// KaTeX's sheet first, so the sizes in global.css override its 1.21em
 import "katex/dist/katex-swap.css";
+import "../styles/global.css";
 
 import { Content, frontmatter } from "../paper.mdx";
 
@@ -13,23 +12,16 @@ interface Frontmatter {
   description?: string;
   favicon: string;
   thumbnail?: string;
-  theme?: "device" | "light" | "dark";
 }
 
-const {
-  title,
-  description,
-  favicon,
-  thumbnail,
-  theme = "device",
-} = frontmatter as Frontmatter;
+const { title, description, favicon, thumbnail } = frontmatter as Frontmatter;
 
 const baseUrl = import.meta.env.BASE_URL;
 const prefix = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
 ---
 
 <!doctype html>
-<html class="bg-white dark:bg-zinc-900" lang="en" data-theme={theme}>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     {description && <meta name="description" content={description} />}
@@ -50,26 +42,71 @@ const prefix = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
       )
     }
 
-    <Font
-      cssVariable="--font-noto-sans"
-      preload={[{ subset: "latin", style: "normal" }]}
+    <meta name="theme-color" content="#EFEFEF" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Geist+Mono:wght@400;500&display=swap"
     />
 
     <title>{title}</title>
   </head>
-  <body
-    class="prose prose-lg prose-zinc dark:prose-invert prose-a:text-blue-600 prose-a:hover:text-blue-900 prose-a:dark:text-blue-200 prose-a:dark:hover:text-blue-100 prose-a:underline prose-a:decoration-dashed prose-a:underline-offset-4 prose-a:hover:decoration-solid prose-a:font-normal prose-code:bg-zinc-200 prose-code:dark:bg-zinc-800 prose-code:text-zinc-800 prose-code:dark:text-zinc-200 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:font-medium prose-code:before:content-none prose-code:after:content-none max-w-none pt-16 pb-6 font-(family-name:--font-noto-sans)"
-  >
-    <main>
-      <Content components={{ table: Table }} />
-    </main>
-    <footer class="mx-auto mt-12 max-w-[50rem] px-6 text-center">
-      <p class="prose-sm text-center">
-        Built with <a
-          href="https://research-template.roman.technology"
-          rel="nofollow">Roman Hauksson-Neill's project page template</a
+  <body>
+    <div class="page">
+      <nav class="links" aria-label="Site">
+        <a href="/"
+          ><span aria-hidden="true">←</span>
+          <span class="t">Addison Kalanther</span></a
         >
-      </p>
-    </footer>
+      </nav>
+      <main>
+        <Content components={{ table: Table }} />
+      </main>
+    </div>
+
+    <dialog class="lightbox" aria-label="Enlarged figure">
+      <button type="button" class="lightbox-close">
+        <span class="t">Close</span>
+        <span aria-hidden="true">×</span>
+      </button>
+      <img alt="" />
+    </dialog>
+
+    <script>
+      // Lightbox: clicking a figure shows it at its largest size. Click
+      // anywhere or press Esc to close (Esc is native to <dialog>).
+      const dialog = document.querySelector<HTMLDialogElement>(".lightbox")!;
+      const big = dialog.querySelector("img")!;
+
+      const largest = (srcset: string | undefined) =>
+        srcset
+          ?.split(",")
+          .map((entry) => entry.trim().split(/\s+/))
+          .map(([url, w]) => ({ url, w: parseInt(w ?? "0", 10) || 0 }))
+          .sort((a, b) => b.w - a.w)[0]?.url;
+
+      for (const button of document.querySelectorAll<HTMLButtonElement>(
+        "button.zoom",
+      )) {
+        button.addEventListener("click", () => {
+          const img = button.querySelector("img")!;
+          const avif = button.querySelector<HTMLSourceElement>(
+            "source[type='image/avif']",
+          );
+          big.src =
+            largest(avif?.srcset) ||
+            largest(img.srcset) ||
+            img.currentSrc ||
+            img.src;
+          big.alt = img.alt;
+          dialog.showModal();
+        });
+      }
+
+      dialog.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("close", () => big.removeAttribute("src"));
+    </script>
   </body>
 </html>

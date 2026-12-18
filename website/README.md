@@ -3,16 +3,13 @@
 Source for the project page at <https://www.addikala.com/neppo/>. Pushes to `main` that touch
 `website/` are built and deployed to GitHub Pages by `.github/workflows/pages.yml`.
 
-The page content is [`src/paper.mdx`](./src/paper.mdx); figures are in `src/assets/`.
+The page content is [`src/paper.mdx`](./src/paper.mdx); figures are in `src/assets/`. The styles in
+[`src/styles/global.css`](./src/styles/global.css) follow the design language shared with
+addikala.com (DL v1): grey ground, Geist Mono and EB Garamond, blue for the presented method,
+orange for flagged failures.
 
 ```bash
 npm install     # Node 24 or later
 npm run dev     # live preview at http://localhost:4321
-npm run build   # static site in ./dist
+npm run build   # type-check, then build the static site into ./dist
 ```
-
-Built from Roman Hauksson-Neill's
-[academic project page template](https://github.com/RomanHauksson/academic-project-astro-template),
-which is licensed under
-[CC BY-SA 4.0](http://creativecommons.org/licenses/by-sa/4.0/). See
-[`documentation.md`](./documentation.md) for the template's components and options.

@@ -23,6 +23,5 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# the repository's root .gitignore (Python template) ignores these names
-!src/lib/
+# the repository's root .gitignore (Python template) ignores this name
 !.prettierignore

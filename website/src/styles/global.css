@@ -1,168 +1,556 @@
-@import "tailwindcss";
-@plugin "@tailwindcss/typography";
-@import "tw-animate-css";
-@plugin "@tailwindcss/forms";
+/* ---------------------------------------------------------------------------
+   Design language v1 (DL v1), shared with addikala.com and the talk template:
+   grey ground, near-black ink, Geist Mono for titles, labels and links,
+   EB Garamond for prose. Colour carries two meanings only: blue marks the
+   presented method, orange a flagged failure (always beside its label).
+   Baselines stay grey. Square corners throughout.
+--------------------------------------------------------------------------- */
 
-@custom-variant dark {
-  &:where([data-theme="dark"], [data-theme="dark"] *) {
-    @slot;
+:root {
+  --bg: #efefef;
+  --fg: #222222;
+  --mute: #6a6a6a;
+  --rule: #d2d2d2;
+  --underline: #9a9a9a;
+  --panel: #e2e2e2;
+  --blue: #256abf;
+  --orange: #c94f1e;
+
+  --serif: "EB Garamond", Georgia, "Times New Roman", serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* the text column; figures stay inside it */
+  --measure: 720px;
+  --gutter: 24px;
+  --text: 19px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+ol,
+ul {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+html:has(.lightbox[open]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--serif);
+  font-size: var(--text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* hover only where there is a real pointer, as on the homepage */
+@media (hover: hover) {
+  a:hover {
+    opacity: 0.7;
   }
-  &:where([data-theme="device"], [data-theme="device"] *) {
-    @media (prefers-color-scheme: dark) {
-      @slot;
-    }
+
+  a:hover .t {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
   }
 }
+
+a:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 3px;
+}
+
+/* --- page ------------------------------------------------------------------ */
+
+.page {
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 56px var(--gutter) 64px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.label {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+/* underlined links inside running text */
+.u,
+main p:not(.links) a,
+main li a,
+figcaption a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--underline);
+}
+
+/* --- cover (the title block) ----------------------------------------------- */
+
+.cover {
+  margin-top: 48px;
+}
+
+.cover-title {
+  margin: 12px 0 0;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.cover-authors {
+  margin: 24px 0 0;
+  font-size: 21px;
+  line-height: 1.4;
+}
+
+.nobr {
+  white-space: nowrap;
+}
+
+.cover sup {
+  font-family: var(--mono);
+  font-size: 0.55em;
+  margin-left: 1px;
+  color: var(--mute);
+}
+
+.cover-affils {
+  margin: 6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--mute);
+}
+
+.cover-affils sup {
+  font-size: 0.75em;
+  margin: 0 3px 0 0;
+}
+
+.cover .links {
+  margin-top: 20px;
+}
+
+/* --- running text ---------------------------------------------------------- */
+
+main h2 {
+  margin: 64px 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+main h3 {
+  margin: 40px 0 10px;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+main h2 + h3 {
+  margin-top: 0;
+}
+
+main p {
+  margin: 0 0 16px;
+  text-wrap: pretty;
+}
+
+main em {
+  font-style: italic;
+}
+
+/* numbered steps as ruled rows, keys in mono */
+main ol {
+  margin: 8px 0 20px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  border-bottom: 1px solid var(--rule);
+}
+
+main ol > li {
+  position: relative;
+  counter-increment: step;
+  padding: 12px 0 12px 36px;
+  border-top: 1px solid var(--rule);
+}
+
+main ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 12px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: calc(var(--text) * 1.55);
+  color: var(--mute);
+}
+
+main ol > li > p {
+  margin: 0;
+}
+
+/* --- maths ----------------------------------------------------------------- */
+
+/* KaTeX sets 1.21em, sized for Computer Modern beside a sans. EB Garamond has
+   a smaller x-height, so inline math sits just under 1em to match it, and a
+   formula never breaks across lines. */
+.katex {
+  font-size: 0.94em;
+  white-space: nowrap;
+}
+
+.katex-display {
+  margin: 20px 0;
+  overflow: auto hidden;
+}
+
+.katex-display > .katex {
+  font-size: 1.05em;
+}
+
+/* an equation too wide for a phone has a two-line twin in paper.mdx */
+.eq-narrow {
+  display: none;
+}
+
+.katex-display > .katex > .katex-html {
+  width: max-content;
+  margin-inline: auto;
+}
+
+/* --- figures --------------------------------------------------------------- */
+
+main figure {
+  margin: 40px 0;
+}
+
+.fig-body {
+  display: flex;
+  justify-content: center;
+}
+
+.fig-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  width: 100%;
+}
+
+/* each image is a button that opens the lightbox */
+.zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.zoom:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 3px;
+}
+
+/* the plots are drawn on white; multiply lets the grey ground through */
+.zoom img,
+.lightbox img {
+  display: block;
+  mix-blend-mode: multiply;
+}
+
+.zoom img {
+  width: 100%;
+  height: auto;
+}
+
+main figcaption {
+  max-width: var(--measure);
+  margin: 12px auto 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--mute);
+  text-wrap: pretty;
+}
+
+.subfig {
+  margin-top: 2px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--mute);
+}
+
+/* --- results tables (DL v1: mono, tabular figures, ruled) ------------------ */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+main table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+main th {
+  padding: 8px 12px;
+  font-weight: 500;
+  color: var(--mute);
+  border-bottom: 1.5px solid var(--fg);
+}
+
+main td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+main th:first-child,
+main td:first-child {
+  padding-left: 0;
+}
+
+main th:last-child,
+main td:last-child {
+  padding-right: 0;
+}
+
+/* marked by rehypeResultTables in astro.config.ts */
+main th.ours {
+  color: var(--blue);
+}
+
+main td.fail {
+  color: var(--orange);
+}
+
+main td.na {
+  color: var(--mute);
+}
+
+/* --- code (BibTeX) --------------------------------------------------------- */
 
 .expressive-code {
   width: 100%;
 }
 
-html {
-  /* Enables container query units (e.g., 100cqw) for layout calculations in main. */
-  container-type: inline-size;
+/* --- lightbox ------------------------------------------------------------- */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 56px var(--gutter) var(--gutter);
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+  cursor: zoom-out;
 }
 
-:root {
-  --maximum-text-width: 50rem;
-  --minimum-inline-margin: 1.5rem;
-  --actual-inline-margin: max(
-    var(--minimum-inline-margin),
-    (100cqw - var(--maximum-text-width)) / 2
-  );
-  --actual-text-width: calc(100cqw - 2 * var(--actual-inline-margin));
+.lightbox[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: lightbox-in 150ms ease-out;
 }
 
-main {
-  margin-inline: var(--actual-inline-margin);
+.lightbox::backdrop {
+  background: var(--bg);
 }
 
-.full-bleed,
-main .katex-display {
-  margin-inline: calc(var(--actual-inline-margin) * -1);
+.lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
 }
 
-.katex-display {
-  overflow: auto hidden;
+.lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: var(--gutter);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
 }
 
-.katex-display > .katex > .katex-html {
-  padding-inline: 1.5rem;
-  width: max-content;
-  margin-inline: auto;
-}
-
-/* Bibliography */
-.csl-entry {
-  margin-block: 1.5rem;
-  text-indent: -2rem;
-  margin-left: 2rem;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary-accent: var(--primary-accent);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary-accent: var(--secondary-accent);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-error: var(--error);
-  --color-error-foreground: var(--error-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-outline: var(--outline);
-
-  --radius-xs: calc(var(--radius) - 0.375rem);
-  --radius-sm: calc(var(--radius) - 0.25rem);
-  --radius-md: calc(var(--radius) - 0.125rem);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 0.25rem);
-  --radius-2xl: calc(var(--radius) + 0.5rem);
-  --radius-3xl: calc(var(--radius) + 1rem);
-}
-
-:root {
-  --background: var(--color-white);
-  --foreground: var(--color-zinc-950);
-  --card: var(--color-white);
-  --card-foreground: var(--color-zinc-950);
-  --popover: var(--color-white);
-  --popover-foreground: var(--color-zinc-950);
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-zinc-50);
-  --primary-accent: var(--color-blue-700);
-  --secondary: var(--color-fuchsia-700);
-  --secondary-foreground: var(--color-zinc-50);
-  --secondary-accent: var(--color-fuchsia-700);
-  --muted: var(--color-zinc-100);
-  --muted-foreground: var(--color-zinc-600);
-  --accent: var(--color-zinc-100);
-  --accent-foreground: var(--color-zinc-900);
-  --info: var(--color-sky-300);
-  --info-foreground: var(--color-sky-950);
-  --success: var(--color-green-300);
-  --success-foreground: var(--color-green-950);
-  --warning: var(--color-amber-300);
-  --warning-foreground: var(--color-amber-950);
-  --error: var(--color-red-700);
-  --error-foreground: var(--color-zinc-50);
-  --border: var(--color-zinc-200);
-  --input: var(--color-zinc-200);
-  --outline: var(--color-zinc-400);
-  --radius: 0.625rem;
-}
-
-.dark {
-  --background: var(--color-zinc-950);
-  --foreground: var(--color-zinc-50);
-  --card: var(--color-zinc-900);
-  --card-foreground: var(--color-zinc-50);
-  --popover: var(--color-zinc-800);
-  --popover-foreground: var(--color-zinc-50);
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-zinc-50);
-  --primary-accent: var(--color-blue-400);
-  --secondary: var(--color-fuchsia-700);
-  --secondary-foreground: var(--color-zinc-50);
-  --secondary-accent: var(--color-fuchsia-400);
-  --muted: var(--color-zinc-800);
-  --muted-foreground: var(--color-zinc-400);
-  --accent: var(--color-zinc-700);
-  --accent-foreground: var(--color-zinc-100);
-  --info: var(--color-sky-300);
-  --info-foreground: var(--color-sky-950);
-  --success: var(--color-green-300);
-  --success-foreground: var(--color-green-950);
-  --warning: var(--color-amber-300);
-  --warning-foreground: var(--color-amber-950);
-  --error: var(--color-red-800);
-  --error-foreground: var(--color-zinc-50);
-  --border: --alpha(var(--color-zinc-50) / 10%);
-  --input: --alpha(var(--color-zinc-50) / 15%);
-  --outline: var(--color-zinc-500);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-outline/50 wrap-break-word;
+@media (hover: hover) {
+  .lightbox-close:hover {
+    opacity: 0.7;
   }
-  button {
-    @apply cursor-pointer;
+
+  .lightbox-close:hover .t {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+}
+
+.lightbox-close:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 3px;
+}
+
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox[open] {
+    animation: none;
+  }
+}
+
+/* --- touch screens: 44px tap targets --------------------------------------- */
+
+@media (pointer: coarse) {
+  .links {
+    gap: 0 24px;
+  }
+
+  .links a,
+  .lightbox-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .lightbox-close {
+    top: 6px;
+  }
+}
+
+/* --- phone ----------------------------------------------------------------- */
+
+@media (max-width: 599px) {
+  :root {
+    --gutter: 20px;
+    --text: 18px;
+  }
+
+  .page {
+    padding-top: 32px;
+  }
+
+  .cover {
+    margin-top: 32px;
+  }
+
+  .cover-title {
+    font-size: 24px;
+  }
+
+  .cover-authors {
+    font-size: 19px;
+  }
+
+  main h2 {
+    margin-top: 48px;
+  }
+
+  main h3 {
+    font-size: 16px;
+  }
+
+  main figcaption {
+    font-size: 15px;
+  }
+
+  .eq-wide {
+    display: none;
+  }
+
+  .eq-narrow {
+    display: block;
+  }
+
+  /* display equations fit the column instead of scrolling */
+  .katex-display > .katex {
+    font-size: 0.86em;
+  }
+
+  main table {
+    font-size: 13px;
+  }
+
+  .fig-grid {
+    grid-template-columns: 1fr;
   }
 }
